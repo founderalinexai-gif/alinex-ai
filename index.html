@@ -648,7 +648,8 @@ function readReply(j) {
 async function callWebhook(payload) {
   const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 45000);
   try {
-    const res = await fetch(state.hook, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload), signal: ctrl.signal });
+    const res = await fetch(state.hook + '?message=' + encodeURIComponent(payload.message), { signal: ctrl.signal });
+
     const raw = await res.text(); let json = null; try { json = JSON.parse(raw); } catch (e) {}
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const root = Array.isArray(json) ? json[0] : json;
