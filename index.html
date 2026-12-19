@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALINEX AI — Autonomous Global B2B Revenue & Trade Infrastructure</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: { sans: ['Inter','system-ui','-apple-system','Segoe UI','Noto Sans Arabic','Noto Sans SC','sans-serif'], mono: ['JetBrains Mono','ui-monospace','monospace'] },
+      colors: { obsidian: '#07080C' }
+    } }
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    background: #07080C;
+    background-image:
+      radial-gradient(900px 500px at 85% -10%, rgba(16,185,129,.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 10%, rgba(34,211,238,.10), transparent 60%);
+    background-attachment: fixed;
+    color: #e5e7eb;
+  }
+  .glass { background: rgba(255,255,255,.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.08); }
+  .glass-strong { background: rgba(12,14,20,.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.10); }
+  .tab-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.5rem .85rem; border-radius:.6rem; font-size:.85rem; font-weight:500; color:#9ca3af; white-space:nowrap; border:1px solid transparent; transition:all .2s; }
+  .tab-btn:hover { color:#fff; background:rgba(255,255,255,.04); }
+  .tab-btn.active { color:#10B981; background:rgba(16,185,129,.10); border-color:rgba(16,185,129,.35); }
+  .grad-text { background: linear-gradient(90deg,#10B981,#22d3ee); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .btn-primary { background: linear-gradient(90deg,#10B981,#06b6d4); color:#04120d; font-weight:700; border-radius:.75rem; transition:transform .15s, box-shadow .2s, opacity .2s; }
+  .btn-primary:hover { box-shadow:0 0 28px -4px rgba(16,185,129,.65); transform:translateY(-1px); }
+  .btn-primary:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-ghost { border:1px solid rgba(255,255,255,.14); border-radius:.75rem; font-weight:600; transition:all .2s; }
+  .btn-ghost:hover { border-color:rgba(16,185,129,.5); color:#10B981; }
+  .field { width:100%; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.10); border-radius:.65rem; padding:.65rem .85rem; font-size:.9rem; color:#fff; outline:none; transition:border-color .2s, box-shadow .2s; }
+  .field:focus { border-color:#10B981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  select.field option { background:#0b0d13; color:#fff; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:999px; background:linear-gradient(90deg,#10B981 var(--p,0%),rgba(255,255,255,.12) var(--p,0%)); outline:none; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:#fff; border:4px solid #10B981; cursor:pointer; box-shadow:0 0 14px rgba(16,185,129,.6); }
+  input[type=range]::-moz-range-thumb { width:16px; height:16px; border-radius:50%; background:#fff; border:4px solid #10B981; cursor:pointer; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#10B981; box-shadow:0 0 0 0 rgba(16,185,129,.7); animation:pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow:0 0 0 0 rgba(16,185,129,0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .fade-up { animation:fadeUp .35s ease both; }
+  .no-scrollbar::-webkit-scrollbar { display:none; } .no-scrollbar { scrollbar-width:none; }
+  .msg-user { background:rgba(16,185,129,.14); border:1px solid rgba(16,185,129,.3); }
+  .msg-bot { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); }
+  .msg-sys { background:rgba(250,204,21,.07); border:1px solid rgba(250,204,21,.25); color:#fde68a; }
+  .typing span { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:#10B981; animation:bounce 1.2s infinite; }
+  .typing span:nth-child(2){animation-delay:.15s} .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-5px);opacity:1} }
+  .spin { animation:spin 1s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body class="font-sans antialiased min-h-screen">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-40 border-b border-white/10 bg-[#07080C]/80 backdrop-blur-xl">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <a href="#platform" data-tab="platform" class="flex items-center gap-2 font-extrabold tracking-[0.2em] text-sm">
+      <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-400 grid place-items-center text-black"><i data-lucide="hexagon" class="w-4 h-4"></i></span>
+      <span>ALINEX <span class="text-emerald-400">AI</span></span>
+    </a>
+    <nav id="navDesktop" class="hidden md:flex items-center gap-1"></nav>
+    <div id="langSwitch" class="flex rounded-lg border border-white/10 overflow-hidden text-[11px] font-semibold">
+      <button data-lang="en" class="px-2.5 py-1.5">EN</button>
+      <button data-lang="ru" class="px-2.5 py-1.5 border-s border-white/10">RU</button>
+      <button data-lang="ar" class="px-2.5 py-1.5 border-s border-white/10">AR</button>
+      <button data-lang="zh" class="px-2.5 py-1.5 border-s border-white/10">ZH</button>
+    </div>
+  </div>
+  <nav id="navMobile" class="md:hidden flex gap-1 overflow-x-auto no-scrollbar px-3 pb-2"></nav>
+
+  <!-- Live infrastructure telemetry -->
+  <div class="border-t border-white/5 bg-black/30">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-[11px] font-mono">
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="text-gray-400" data-i18n="st_dify">Dify Neural Core</span><span class="text-emerald-400 font-semibold" data-i18n="s_op">[OPERATIONAL]</span></div>
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="text-gray-400" data-i18n="st_n8n">n8n Automation Mesh</span><span class="text-emerald-400 font-semibold" data-i18n="s_act">[ACTIVE]</span></div>
+      <div class="flex items-center gap-2"><span class="dot"></span><span class="text-gray-400" data-i18n="st_tron">TronGrid Settlement Node</span><span class="text-cyan-300 font-semibold" data-i18n="s_sync">[SYNCED 99.99%]</span><span id="blockNo" class="text-gray-500"></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 py-8 md:py-12">
+
+  <!-- ============ 1. PLATFORM ============ -->
+  <section id="tab-platform" data-section="platform">
+    <div class="text-center max-w-3xl mx-auto fade-up">
+      <span class="inline-flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase text-emerald-300 border border-emerald-400/30 bg-emerald-400/10 rounded-full px-3 py-1">
+        <i data-lucide="globe-2" class="w-3.5 h-3.5"></i><span data-i18n="hero_badge">Autonomous Global B2B Revenue & Trade Infrastructure</span>
+      </span>
+      <h1 class="mt-5 text-3xl sm:text-5xl font-extrabold leading-tight"><span data-i18n="hero_title">Your autonomous revenue director for global B2B</span></h1>
+      <p class="mt-4 text-gray-400 text-sm sm:text-base" data-i18n="hero_sub">Alinex AI finds decision-makers, runs outbound campaigns and settles in USDT, orchestrated by Dify, n8n and TronGrid.</p>
+      <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+        <button data-tab="roi" class="btn-primary px-6 py-3 text-sm inline-flex items-center justify-center gap-2"><i data-lucide="calculator" class="w-4 h-4"></i><span data-i18n="hero_cta1">Simulate ROI</span></button>
+        <button data-tab="pricing" class="btn-ghost px-6 py-3 text-sm inline-flex items-center justify-center gap-2"><i data-lucide="credit-card" class="w-4 h-4"></i><span data-i18n="hero_cta2">View Pricing</span></button>
+      </div>
+    </div>
+
+    <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/30 grid place-items-center text-emerald-400"><i data-lucide="brain-circuit" class="w-5 h-5"></i></div><h3 class="mt-4 font-semibold" data-i18n="f1_t">Neural Prospecting</h3><p class="mt-1.5 text-sm text-gray-400" data-i18n="f1_d">Dify-powered agents map your ideal buyers and qualify decision-makers.</p></div>
+      <div class="glass rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-cyan-400/10 border border-cyan-400/30 grid place-items-center text-cyan-300"><i data-lucide="workflow" class="w-5 h-5"></i></div><h3 class="mt-4 font-semibold" data-i18n="f2_t">Automation Mesh</h3><p class="mt-1.5 text-sm text-gray-400" data-i18n="f2_d">n8n workflows run multi-channel outbound campaigns around the clock.</p></div>
+      <div class="glass rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/30 grid place-items-center text-emerald-400"><i data-lucide="coins" class="w-5 h-5"></i></div><h3 class="mt-4 font-semibold" data-i18n="f3_t">Crypto Settlement</h3><p class="mt-1.5 text-sm text-gray-400" data-i18n="f3_d">Non-custodial USDT (TRC20) settlement verified on-chain via TronGrid.</p></div>
+      <div class="glass rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-cyan-400/10 border border-cyan-400/30 grid place-items-center text-cyan-300"><i data-lucide="lock-keyhole" class="w-5 h-5"></i></div><h3 class="mt-4 font-semibold" data-i18n="f4_t">Retention Lock-in</h3><p class="mt-1.5 text-sm text-gray-400" data-i18n="f4_d">A live dashboard ties every dollar of pipeline back to Alinex AI.</p></div>
+    </div>
+
+    <div class="mt-8 glass rounded-2xl p-5 flex flex-wrap items-center justify-center gap-3 text-xs font-mono text-gray-400">
+      <span class="px-3 py-1.5 rounded-lg border border-white/10">Dify</span><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 rtl:rotate-180"></i>
+      <span class="px-3 py-1.5 rounded-lg border border-white/10">n8n</span><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 rtl:rotate-180"></i>
+      <span class="px-3 py-1.5 rounded-lg border border-white/10">Outbound</span><i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 rtl:rotate-180"></i>
+      <span class="px-3 py-1.5 rounded-lg border border-emerald-400/40 text-emerald-300">USDT · TRON</span>
+    </div>
+    <p class="mt-6 text-center text-xs text-gray-500" data-i18n="founder">Founded by Mukhammed Ali</p>
+  </section>
+
+  <!-- ============ 2. ROI SIMULATOR ============ -->
+  <section id="tab-roi" data-section="roi" class="hidden">
+    <div class="mb-6"><h2 class="text-2xl sm:text-3xl font-bold" data-i18n="roi_title">Enterprise ROI Simulator</h2><p class="text-gray-400 text-sm mt-1" data-i18n="roi_sub">Model your revenue with your own deal size and volume.</p></div>
+    <div class="grid lg:grid-cols-2 gap-5">
+      <div class="glass rounded-2xl p-6 space-y-8">
+        <div>
+          <div class="flex items-baseline justify-between gap-3"><label for="dealSize" class="text-sm font-medium"><span data-i18n="roi_deal">Average B2B Deal Size</span> <span class="text-gray-500">($5,000 – $500,000)</span></label><span id="dealSizeVal" class="font-mono text-emerald-400 font-semibold"></span></div>
+          <input id="dealSize" type="range" min="5000" max="500000" step="5000" value="50000" class="mt-4">
+        </div>
+        <div>
+          <div class="flex items-baseline justify-between gap-3"><label for="dealCount" class="text-sm font-medium"><span data-i18n="roi_deals">Target Closed Deals / Month</span> <span class="text-gray-500">(1 – 50)</span></label><span id="dealCountVal" class="font-mono text-emerald-400 font-semibold"></span></div>
+          <input id="dealCount" type="range" min="1" max="50" step="1" value="5" class="mt-4">
+        </div>
+        <p class="text-[11px] text-gray-500 leading-relaxed" data-i18n="roi_note">Illustrative projection computed from your inputs; not a guarantee of results.</p>
+      </div>
+
+      <div class="glass rounded-2xl p-6 border-emerald-400/20 relative overflow-hidden">
+        <div class="absolute -top-16 -end-16 w-48 h-48 rounded-full bg-emerald-400/10 blur-3xl"></div>
+        <div class="relative">
+          <div class="text-xs uppercase tracking-wider text-gray-400" data-i18n="roi_rev">Projected Monthly Revenue</div>
+          <div id="roiRev" class="mt-1 text-4xl sm:text-5xl font-extrabold grad-text font-mono">$0</div>
+          <div class="mt-6 grid grid-cols-2 gap-4">
+            <div class="rounded-xl border border-white/10 bg-black/30 p-4"><div class="text-[11px] uppercase tracking-wider text-gray-400" data-i18n="roi_mult">Net ROI Multiplier</div><div id="roiMult" class="mt-1 text-2xl font-bold text-cyan-300 font-mono">0×</div></div>
+            <div class="rounded-xl border border-white/10 bg-black/30 p-4"><div class="text-[11px] uppercase tracking-wider text-gray-400" data-i18n="roi_cost">Monthly platform cost</div><div id="roiCost" class="mt-1 text-2xl font-bold font-mono">$0</div></div>
+          </div>
+          <div class="mt-5 rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-4 flex items-center justify-between gap-3">
+            <div><div class="text-[11px] uppercase tracking-wider text-emerald-300" data-i18n="roi_rec">Recommended plan</div><div id="roiPlan" class="mt-0.5 text-lg font-bold"></div><div id="roiPlanNote" class="text-xs text-gray-400"></div></div>
+            <button id="roiCta" class="btn-primary px-4 py-2.5 text-sm whitespace-nowrap"><span data-i18n="roi_cta">Choose this plan</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. PRICING ============ -->
+  <section id="tab-pricing" data-section="pricing" class="hidden">
+    <div class="mb-8 text-center"><h2 class="text-2xl sm:text-3xl font-bold" data-i18n="pr_title">Pricing</h2><p class="text-gray-400 text-sm mt-1" data-i18n="pr_sub">Settle in USDT on TRON. No card, no custody.</p></div>
+    <div id="pricingGrid" class="grid md:grid-cols-3 gap-5 pt-3"></div>
+  </section>
+
+  <!-- ============ 4. CLIENT PORTAL ============ -->
+  <section id="tab-portal" data-section="portal" class="hidden">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div><h2 class="text-2xl sm:text-3xl font-bold" data-i18n="p_title">Autonomous Client Portal</h2><p class="text-gray-400 text-sm mt-1" data-i18n="p_sub">Onboard in three minutes and activate your agent.</p></div>
+      <div class="flex flex-wrap gap-2 text-xs font-mono"><span id="planBadge" class="hidden px-3 py-1 rounded-full border border-cyan-400/40 text-cyan-300 bg-cyan-400/10"></span><span id="wsBadge" class="hidden px-3 py-1 rounded-full border border-emerald-400/40 text-emerald-300 bg-emerald-400/10"><span data-i18n="w_active">Workspace active</span></span></div>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-5">
+      <!-- Wizard -->
+      <form id="wizard" class="glass rounded-2xl p-6 lg:col-span-2 space-y-4" novalidate>
+        <h3 class="font-semibold flex items-center gap-2"><i data-lucide="rocket" class="w-4 h-4 text-emerald-400"></i><span data-i18n="w_title">3-Minute Onboarding</span></h3>
+        <div><label class="text-xs text-gray-400" for="wUrl" data-i18n="w_url">Company Website URL</label><input id="wUrl" class="field mt-1" type="text" inputmode="url" placeholder="https://yourcompany.com" autocomplete="url"></div>
+        <div><label class="text-xs text-gray-400" for="wOffer" data-i18n="w_offer">Product / Service Offer</label><textarea id="wOffer" rows="3" class="field mt-1 resize-none" placeholder="e.g. Cross-border freight forwarding for EU–Asia importers"></textarea></div>
+        <div><label class="text-xs text-gray-400" for="wInd" data-i18n="w_ind">Industry</label>
+          <select id="wInd" class="field mt-1"><option value="logistics" data-i18n="ind_log">Logistics</option><option value="saas" data-i18n="ind_saas">Enterprise SaaS</option><option value="wholesale" data-i18n="ind_whl">Wholesale</option><option value="realestate_fintech" data-i18n="ind_fin">Real Estate / FinTech</option></select></div>
+        <p id="wMsg" class="text-xs min-h-[1rem]"></p>
+        <button id="wBtn" type="submit" class="btn-primary w-full py-3 text-sm inline-flex items-center justify-center gap-2"><i data-lucide="power" class="w-4 h-4"></i><span data-i18n="w_init">Initialize Autonomous Agent</span></button>
+      </form>
+
+      <!-- KPIs -->
+      <div class="lg:col-span-3 grid grid-cols-2 gap-4 content-start">
+        <div class="glass rounded-2xl p-5 col-span-2 border-emerald-400/20"><div class="flex items-center gap-2 text-xs text-gray-400"><i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i><span data-i18n="k_rev">Revenue Generated by Alinex AI ($)</span></div><div id="kRev" class="mt-2 text-3xl sm:text-4xl font-extrabold grad-text font-mono">$0</div></div>
+        <div class="glass rounded-2xl p-5"><div class="flex items-center gap-2 text-xs text-gray-400"><i data-lucide="users" class="w-4 h-4 text-cyan-300"></i><span data-i18n="k_dm">Decision-Makers Contacted</span></div><div id="kDm" class="mt-2 text-2xl font-bold font-mono">0</div></div>
+        <div class="glass rounded-2xl p-5"><div class="flex items-center gap-2 text-xs text-gray-400"><i data-lucide="send" class="w-4 h-4 text-cyan-300"></i><span data-i18n="k_camp">Active Outbound Campaigns</span></div><div id="kCamp" class="mt-2 text-2xl font-bold font-mono">0</div></div>
+        <div class="glass rounded-2xl p-5 col-span-2"><div class="flex items-center gap-2 text-xs text-gray-400"><i data-lucide="database" class="w-4 h-4 text-cyan-300"></i><span data-i18n="k_leads">Stored B2B Leads</span></div><div id="kLeads" class="mt-2 text-2xl font-bold font-mono">0</div></div>
+        <p class="col-span-2 text-[11px] text-gray-500" data-i18n="k_hint">Values update from your agent webhook responses.</p>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div class="mt-5 glass rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center gap-2"><span class="dot"></span><h3 class="font-semibold" data-i18n="c_title">Live AI Revenue Director</h3></div>
+      <div class="px-5 pt-4">
+        <label class="text-xs text-gray-400" for="hookUrl" data-i18n="c_hook">Webhook URL (n8n / Dify)</label>
+        <input id="hookUrl" class="field mt-1 font-mono text-xs" type="url" dir="ltr" placeholder="https://your-n8n.example.com/webhook/alinex" autocomplete="off">
+      </div>
+      <div id="chatLog" class="px-5 py-4 h-72 overflow-y-auto space-y-3 text-sm"></div>
+      <form id="chatForm" class="p-4 border-t border-white/10 flex gap-2">
+        <input id="chatInput" class="field" type="text" autocomplete="off" data-i18n-ph="c_ph" placeholder="Ask your Revenue Director…">
+        <button id="chatBtn" type="submit" class="btn-primary px-4 inline-flex items-center gap-2 text-sm"><i data-lucide="send-horizontal" class="w-4 h-4 rtl:rotate-180"></i><span class="hidden sm:inline" data-i18n="c_send">Send</span></button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-white/10 mt-10 py-6 text-center text-[11px] text-gray-500">© <span id="yr"></span> ALINEX AI · Mukhammed Ali</footer>
+
+<!-- ============ CRYPTO CHECKOUT MODAL ============ -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div id="modalBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+  <div class="glass-strong relative w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-6 fade-up">
+    <button id="modalClose" class="absolute top-4 end-4 w-8 h-8 grid place-items-center rounded-lg border border-white/10 hover:border-emerald-400/50" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
+    <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i><h3 id="mTitle" class="font-bold text-lg" data-i18n="m_title">Crypto Checkout</h3></div>
+    <div id="mPlan" class="mt-1 text-xs text-gray-400"></div>
+
+    <div class="mt-5 rounded-2xl border border-emerald-400/30 bg-emerald-400/5 p-4">
+      <div class="text-[11px] uppercase tracking-wider text-emerald-300" data-i18n="m_amount">Exact invoice amount</div>
+      <div class="mt-1 flex items-center justify-between gap-3">
+        <div id="mAmount" dir="ltr" class="text-3xl font-extrabold font-mono grad-text">$0.00 USDT</div>
+        <button id="copyAmount" class="btn-ghost px-3 py-1.5 text-xs inline-flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span data-i18n="m_copy">Copy</span></button>
+      </div>
+      <p class="mt-2 text-[11px] text-gray-400" data-i18n="m_amount_hint">Send this exact amount; the cents let us match your payment automatically.</p>
+      <p id="mFeeNote" class="mt-1 text-[11px] text-cyan-300 hidden" data-i18n="m_deal_fee">The 2% deal fee is invoiced separately per closed deal.</p>
+    </div>
+
+    <div class="mt-4">
+      <div class="text-[11px] uppercase tracking-wider text-gray-400" data-i18n="m_wallet">TRON (TRC20) wallet address</div>
+      <div class="mt-1 flex items-stretch gap-2">
+        <div id="mWallet" dir="ltr" class="flex-1 min-w-0 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 font-mono text-[12px] sm:text-sm break-all select-all">TXcR21PtgypPEE2pYyo3CLmcUR52vD2wVS</div>
+        <button id="copyWallet" class="btn-primary px-4 text-sm inline-flex items-center gap-1.5"><i data-lucide="copy" class="w-4 h-4"></i><span id="copyWalletTxt" data-i18n="m_copy">Copy</span></button>
+      </div>
+      <p class="mt-2 text-[11px] text-amber-300/90 flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i><span data-i18n="m_network">Network: TRON (TRC20) · Token: USDT only</span></p>
+    </div>
+
+    <div class="mt-4 grid gap-2">
+      <div class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"><i data-lucide="key-round" class="w-4 h-4 text-emerald-400 shrink-0"></i><span data-i18n="b1">Non-Custodial Direct Settlement</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"><i data-lucide="radar" class="w-4 h-4 text-cyan-300 shrink-0"></i><span data-i18n="b2">Real-Time TronGrid Verification</span></div>
+      <div class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs"><i data-lucide="vault" class="w-4 h-4 text-emerald-400 shrink-0"></i><span data-i18n="b3">Zero-Knowledge API Vault</span></div>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between text-xs text-gray-400"><span data-i18n="m_expires">Invoice expires in</span><span id="mTimer" class="font-mono text-white">30:00</span></div>
+    <button id="verifyBtn" class="btn-primary mt-3 w-full py-3 text-sm inline-flex items-center justify-center gap-2"><i data-lucide="scan-search" class="w-4 h-4"></i><span data-i18n="m_verify">Verify Blockchain Payment</span></button>
+    <div id="vStatus" class="mt-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2.5 text-xs text-gray-300 flex items-start gap-2"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-xl glass-strong text-sm"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Constants ---------- */
+const WALLET = 'TXcR21PtgypPEE2pYyo3CLmcUR52vD2wVS';
+const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'; // official USDT (TRC20)
+const TRONGRID = 'https://api.trongrid.io';
+const INVOICE_TTL_MS = 30 * 60 * 1000;
+
+const PLANS = {
+  starter:    { price: 1000, feat: ['Autonomous outbound agent', 'Up to 1,500 decision-makers / mo', 'Dify + n8n workflows', 'Client portal & retention dashboard'] },
+  scale:      { price: 3000, feat: ['Everything in Starter', 'Up to 6,000 decision-makers / mo', 'Multi-channel campaign mesh', 'AI Revenue Director console', 'Priority support'] },
+  enterprise: { price: 5000, fee: true, feat: ['Everything in Scale', 'Unlimited global coverage', 'Custom Dify neural core', 'Dedicated TronGrid settlement lane', 'Dedicated success manager'] }
+};
+
+/* ---------- i18n (missing keys fall back to English) ---------- */
+const I18N = {
+  en: {
+    nav_platform:'Platform', nav_roi:'ROI Simulator', nav_pricing:'Pricing', nav_portal:'Client Portal',
+    st_dify:'Dify Neural Core', st_n8n:'n8n Automation Mesh', st_tron:'TronGrid Settlement Node',
+    s_op:'[OPERATIONAL]', s_act:'[ACTIVE]', s_sync:'[SYNCED 99.99%]',
+    hero_badge:'Autonomous Global B2B Revenue & Trade Infrastructure',
+    hero_title:'Your autonomous revenue director for global B2B',
+    hero_sub:'Alinex AI finds decision-makers, runs outbound campaigns and settles in USDT, orchestrated by Dify, n8n and TronGrid.',
+    hero_cta1:'Simulate ROI', hero_cta2:'View Pricing',
+    f1_t:'Neural Prospecting', f1_d:'Dify-powered agents map your ideal buyers and qualify decision-makers.',
+    f2_t:'Automation Mesh', f2_d:'n8n workflows run multi-channel outbound campaigns around the clock.',
+    f3_t:'Crypto Settlement', f3_d:'Non-custodial USDT (TRC20) settlement verified on-chain via TronGrid.',
+    f4_t:'Retention Lock-in', f4_d:'A live dashboard ties every dollar of pipeline back to Alinex AI.',
+    founder:'Founded by Mukhammed Ali',
+    roi_title:'Enterprise ROI Simulator', roi_sub:'Model your revenue with your own deal size and volume.',
+    roi_deal:'Average B2B Deal Size', roi_deals:'Target Closed Deals / Month',
+    roi_rev:'Projected Monthly Revenue', roi_mult:'Net ROI Multiplier', roi_cost:'Monthly platform cost',
+    roi_rec:'Recommended plan', roi_cta:'Choose this plan',
+    roi_note:'Illustrative projection computed from your inputs; not a guarantee of results.',
+    roi_fee_note:'Includes 2% deal fee', roi_plain_note:'Flat monthly fee',
+    pr_title:'Pricing', pr_sub:'Settle in USDT on TRON. No card, no custody.',
+    pr_popular:'Most Popular', pr_mo:'/mo', pr_fee:'+ 2% Deal Fee', pay_btn:'Pay with USDT (TRC20)',
+    plan_starter:'Starter Growth', plan_scale:'Scale Autonomous', plan_enterprise:'Enterprise Global',
+    m_title:'Crypto Checkout', m_amount:'Exact invoice amount',
+    m_amount_hint:'Send this exact amount; the cents let us match your payment automatically.',
+    m_deal_fee:'The 2% deal fee is invoiced separately per closed deal.',
+    m_wallet:'TRON (TRC20) wallet address', m_copy:'Copy', m_copied:'Copied',
+    m_network:'Network: TRON (TRC20) · Token: USDT only',
+    b1:'Non-Custodial Direct Settlement', b2:'Real-Time TronGrid Verification', b3:'Zero-Knowledge API Vault',
+    m_verify:'Verify Blockchain Payment', m_expires:'Invoice expires in',
+    v_idle:'Waiting for your transfer.', v_check:'Querying TronGrid…',
+    v_ok:'Payment confirmed on-chain.', v_none:'No matching transfer found yet. Confirmations can take a minute; try again shortly.',
+    v_err:'Could not reach TronGrid. Check your connection and retry.', v_exp:'Invoice expired. Close this window and open a new invoice.',
+    p_title:'Autonomous Client Portal', p_sub:'Onboard in three minutes and activate your agent.',
+    w_title:'3-Minute Onboarding', w_url:'Company Website URL', w_offer:'Product / Service Offer', w_ind:'Industry',
+    ind_log:'Logistics', ind_saas:'Enterprise SaaS', ind_whl:'Wholesale', ind_fin:'Real Estate / FinTech',
+    w_init:'Initialize Autonomous Agent', w_active:'Workspace active',
+    w_bad_url:'Enter a valid website URL.', w_bad_offer:'Describe your offer (at least 10 characters).',
+    w_done:'Workspace initialized.', w_synced:'Workspace initialized and sent to your webhook.', w_hookfail:'Workspace initialized, but the webhook call failed.',
+    k_rev:'Revenue Generated by Alinex AI ($)', k_dm:'Decision-Makers Contacted', k_camp:'Active Outbound Campaigns', k_leads:'Stored B2B Leads',
+    k_hint:'Values update from your agent webhook responses.',
+    c_title:'Live AI Revenue Director', c_hook:'Webhook URL (n8n / Dify)', c_ph:'Ask your Revenue Director…', c_send:'Send',
+    c_welcome:'Revenue Director online. Paste your n8n or Dify webhook URL above to connect me to your workflow.',
+    c_nohook:'No webhook URL set. Paste your n8n / Dify webhook above to send live requests.',
+    c_bad:'Webhook URL must start with http:// or https://.',
+    c_err:'Request failed. If this is a CORS or network error, enable CORS for this origin on your webhook.',
+    c_empty:'The webhook responded, but with no readable message.'
+  },
+  ru: {
+    nav_platform:'Платформа', nav_roi:'ROI-симулятор', nav_pricing:'Тарифы', nav_portal:'Кабинет клиента',
+    st_dify:'Нейроядро Dify', st_n8n:'Сеть автоматизации n8n', st_tron:'Узел расчётов TronGrid',
+    s_op:'[РАБОТАЕТ]', s_act:'[АКТИВНА]', s_sync:'[СИНХРОНИЗИРОВАН 99.99%]',
+    hero_badge:'Автономная глобальная B2B-инфраструктура выручки и торговли',
+    hero_title:'Ваш автономный директор по выручке для мирового B2B',
+    hero_sub:'Alinex AI находит лиц, принимающих решения, ведёт исходящие кампании и принимает оплату в USDT на базе Dify, n8n и TronGrid.',
+    hero_cta1:'Рассчитать ROI', hero_cta2:'Смотреть тарифы',
+    f1_t:'Нейро-поиск клиентов', f2_t:'Сеть автоматизации', f3_t:'Крипто-расчёты', f4_t:'Удержание клиентов',
+    founder:'Основатель — Мухаммед Али',
+    roi_title:'ROI-симулятор для бизнеса', roi_sub:'Смоделируйте выручку по вашему размеру сделки и объёму.',
+    roi_deal:'Средний размер B2B-сделки', roi_deals:'Целевых закрытых сделок в месяц',
+    roi_rev:'Прогнозируемая выручка в месяц', roi_mult:'Чистый множитель ROI', roi_cost:'Стоимость платформы в месяц',
+    roi_rec:'Рекомендуемый тариф', roi_cta:'Выбрать тариф',
+    roi_note:'Ориентировочный расчёт на основе ваших данных, не гарантия результата.',
+    pr_title:'Тарифы', pr_sub:'Оплата в USDT в сети TRON. Без карт и кастодиана.',
+    pr_popular:'Популярный', pr_mo:'/мес', pr_fee:'+ 2% комиссия со сделки', pay_btn:'Оплатить USDT (TRC20)',
+    plan_starter:'Стартовый рост', plan_scale:'Автономное масштабирование', plan_enterprise:'Глобальный Enterprise',
+    m_title:'Крипто-оплата', m_amount:'Точная сумма счёта', m_wallet:'Адрес кошелька TRON (TRC20)',
+    m_copy:'Копировать', m_copied:'Скопировано',
+    b1:'Прямой расчёт без хранения средств', b2:'Проверка TronGrid в реальном времени', b3:'Хранилище API с нулевым разглашением',
+    m_verify:'Проверить платёж в блокчейне', m_expires:'Счёт истекает через',
+    v_idle:'Ожидаем ваш перевод.', v_check:'Запрос к TronGrid…', v_ok:'Платёж подтверждён в блокчейне.',
+    v_none:'Подходящий перевод пока не найден. Повторите через минуту.',
+    p_title:'Автономный кабинет клиента', p_sub:'Онбординг за три минуты и запуск вашего агента.',
+    w_title:'Онбординг за 3 минуты', w_url:'Сайт компании', w_offer:'Продукт / услуга', w_ind:'Отрасль',
+    ind_log:'Логистика', ind_saas:'Корпоративный SaaS', ind_whl:'Опт', ind_fin:'Недвижимость / финтех',
+    w_init:'Запустить автономного агента', w_active:'Рабочее пространство активно',
+    k_rev:'Выручка, созданная Alinex AI ($)', k_dm:'Контактов с ЛПР', k_camp:'Активные исходящие кампании', k_leads:'B2B-лиды в базе',
+    c_title:'AI-директор по выручке (онлайн)', c_hook:'URL вебхука (n8n / Dify)', c_ph:'Спросите директора по выручке…', c_send:'Отправить'
+  },
+  ar: {
+    nav_platform:'المنصة', nav_roi:'محاكي العائد', nav_pricing:'الأسعار', nav_portal:'بوابة العميل',
+    st_dify:'نواة Dify العصبية', st_n8n:'شبكة أتمتة n8n', st_tron:'عقدة تسوية TronGrid',
+    s_op:'[قيد التشغيل]', s_act:'[نشط]', s_sync:'[متزامن 99.99%]',
+    hero_badge:'بنية تحتية ذاتية لإيرادات وتجارة B2B العالمية',
+    hero_title:'مدير إيراداتك الذاتي لتجارة B2B العالمية',
+    hero_sub:'تجد Alinex AI صنّاع القرار وتدير حملات التواصل وتسوّي المدفوعات بعملة USDT عبر Dify وn8n وTronGrid.',
+    hero_cta1:'احسب العائد', hero_cta2:'عرض الأسعار',
+    f1_t:'استكشاف عصبي', f2_t:'شبكة الأتمتة', f3_t:'تسوية بالعملات الرقمية', f4_t:'الاحتفاظ بالعملاء',
+    founder:'أسسه محمد علي',
+    roi_title:'محاكي العائد للمؤسسات', roi_sub:'قدّر إيراداتك بحسب حجم صفقاتك وعددها.',
+    roi_deal:'متوسط حجم صفقة B2B', roi_deals:'الصفقات المستهدفة شهريًا',
+    roi_rev:'الإيرادات الشهرية المتوقعة', roi_mult:'مضاعف العائد الصافي', roi_cost:'تكلفة المنصة الشهرية',
+    roi_rec:'الخطة الموصى بها', roi_cta:'اختر هذه الخطة',
+    roi_note:'تقدير توضيحي مبني على مدخلاتك وليس ضمانًا للنتائج.',
+    pr_title:'الأسعار', pr_sub:'الدفع بعملة USDT على شبكة TRON. بدون بطاقات وبدون وصاية.',
+    pr_popular:'الأكثر طلبًا', pr_mo:'/شهر', pr_fee:'+ رسوم 2% على الصفقة', pay_btn:'ادفع بعملة USDT (TRC20)',
+    plan_starter:'نمو انطلاقي', plan_scale:'توسّع ذاتي', plan_enterprise:'مؤسسي عالمي',
+    m_title:'الدفع بالعملات الرقمية', m_amount:'مبلغ الفاتورة الدقيق', m_wallet:'عنوان محفظة TRON (TRC20)',
+    m_copy:'نسخ', m_copied:'تم النسخ',
+    b1:'تسوية مباشرة بدون وصاية', b2:'تحقق فوري عبر TronGrid', b3:'خزنة API بمعرفة معدومة',
+    m_verify:'تحقق من الدفع على البلوكتشين', m_expires:'تنتهي الفاتورة خلال',
+    v_idle:'بانتظار تحويلك.', v_check:'جارٍ الاستعلام من TronGrid…', v_ok:'تم تأكيد الدفع على السلسلة.',
+    v_none:'لم يتم العثور على تحويل مطابق بعد. أعد المحاولة بعد قليل.',
+    p_title:'بوابة العميل الذاتية', p_sub:'ابدأ خلال ثلاث دقائق وفعّل وكيلك.',
+    w_title:'تهيئة خلال 3 دقائق', w_url:'رابط موقع الشركة', w_offer:'المنتج / الخدمة', w_ind:'القطاع',
+    ind_log:'الخدمات اللوجستية', ind_saas:'برمجيات SaaS للمؤسسات', ind_whl:'التجارة بالجملة', ind_fin:'العقارات / التقنية المالية',
+    w_init:'تفعيل الوكيل الذاتي', w_active:'مساحة العمل نشطة',
+    k_rev:'الإيرادات التي حققتها Alinex AI ($)', k_dm:'صنّاع القرار الذين تم التواصل معهم', k_camp:'حملات التواصل النشطة', k_leads:'عملاء B2B المحتملون المخزّنون',
+    c_title:'مدير الإيرادات الذكي المباشر', c_hook:'رابط Webhook (n8n / Dify)', c_ph:'اسأل مدير الإيرادات…', c_send:'إرسال'
+  },
+  zh: {
+    nav_platform:'平台', nav_roi:'ROI 模拟器', nav_pricing:'定价', nav_portal:'客户门户',
+    st_dify:'Dify 神经核心', st_n8n:'n8n 自动化网格', st_tron:'TronGrid 结算节点',
+    s_op:'[运行中]', s_act:'[已激活]', s_sync:'[已同步 99.99%]',
+    hero_badge:'自主式全球 B2B 营收与贸易基础设施',
+    hero_title:'您的全球 B2B 自主营收总监',
+    hero_sub:'Alinex AI 自动寻找决策人、执行外联活动，并以 USDT 结算，由 Dify、n8n 与 TronGrid 驱动。',
+    hero_cta1:'模拟 ROI', hero_cta2:'查看定价',
+    f1_t:'神经式客户挖掘', f2_t:'自动化网格', f3_t:'加密结算', f4_t:'留存锁定',
+    founder:'创始人：穆罕默德·阿里',
+    roi_title:'企业 ROI 模拟器', roi_sub:'根据您的成交金额与数量推演营收。',
+    roi_deal:'平均 B2B 成交金额', roi_deals:'每月目标成交数',
+    roi_rev:'预计月营收', roi_mult:'净 ROI 倍数', roi_cost:'平台月费',
+    roi_rec:'推荐方案', roi_cta:'选择此方案',
+    roi_note:'基于您输入数据的示意性预测，不构成效果保证。',
+    pr_title:'定价', pr_sub:'在 TRON 上以 USDT 结算。无需银行卡，无托管。',
+    pr_popular:'最受欢迎', pr_mo:'/月', pr_fee:'+ 2% 成交佣金', pay_btn:'使用 USDT (TRC20) 支付',
+    plan_starter:'启动增长版', plan_scale:'自主扩展版', plan_enterprise:'全球企业版',
+    m_title:'加密支付', m_amount:'精确账单金额', m_wallet:'TRON (TRC20) 钱包地址',
+    m_copy:'复制', m_copied:'已复制',
+    b1:'非托管直接结算', b2:'TronGrid 实时验证', b3:'零知识 API 保险库',
+    m_verify:'验证区块链付款', m_expires:'账单有效期剩余',
+    v_idle:'等待您的转账。', v_check:'正在查询 TronGrid…', v_ok:'链上付款已确认。',
+    v_none:'暂未找到匹配的转账，确认可能需要一分钟，请稍后重试。',
+    p_title:'自主客户门户', p_sub:'三分钟完成接入并激活您的智能体。',
+    w_title:'3 分钟接入', w_url:'公司网站地址', w_offer:'产品 / 服务', w_ind:'行业',
+    ind_log:'物流', ind_saas:'企业 SaaS', ind_whl:'批发', ind_fin:'房地产 / 金融科技',
+    w_init:'启动自主智能体', w_active:'工作区已激活',
+    k_rev:'Alinex AI 创造的营收 ($)', k_dm:'已联系的决策人', k_camp:'进行中的外联活动', k_leads:'已存储的 B2B 线索',
+    c_title:'实时 AI 营收总监', c_hook:'Webhook 地址 (n8n / Dify)', c_ph:'向营收总监提问…', c_send:'发送'
+  }
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('alinex_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('alinex_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let lang = store.get('lang', 'en');
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+const money = (n, d = 0) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+const num = n => new Intl.NumberFormat('en-US').format(n);
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+let toastTimer;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 1800); }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (_) { return false; }
+  }
+}
+
+/* ---------- Tabs / nav ---------- */
+const TABS = [['platform','nav_platform','layout-dashboard'], ['roi','nav_roi','calculator'], ['pricing','nav_pricing','credit-card'], ['portal','nav_portal','bot']];
+let current = 'platform';
+function renderNav() {
+  const html = TABS.map(([id, key, ic]) =>
+    `<button data-tab="${id}" class="tab-btn ${id === current ? 'active' : ''}"><i data-lucide="${ic}" class="w-4 h-4"></i><span>${t(key)}</span></button>`).join('');
+  $('#navDesktop').innerHTML = html; $('#navMobile').innerHTML = html; icons();
+}
+function showTab(id, push = true) {
+  if (!TABS.some(x => x[0] === id)) id = 'platform';
+  current = id;
+  document.querySelectorAll('[data-section]').forEach(s => s.classList.toggle('hidden', s.dataset.section !== id));
+  renderNav();
+  if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const sec = $('#tab-' + id); sec.classList.remove('fade-up'); void sec.offsetWidth; sec.classList.add('fade-up');
+}
+document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tab]');
+  if (tb) { e.preventDefault(); showTab(tb.dataset.tab); }
+  const lb = e.target.closest('[data-lang]');
+  if (lb) setLang(lb.dataset.lang);
+});
+
+/* ---------- Language ---------- */
+function setLang(l) { if (!I18N[l]) return; lang = l; store.set('lang', l); applyLang(); }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('#langSwitch [data-lang]').forEach(b => {
+    const on = b.dataset.lang === lang;
+    b.className = 'px-2.5 py-1.5 ' + (b.dataset.lang !== 'en' ? 'border-s border-white/10 ' : '') + (on ? 'bg-emerald-400/15 text-emerald-300' : 'text-gray-400 hover:text-white');
+  });
+  renderNav(); renderPricing(); calcROI(); updateModalText(); updatePortalBadges(); renderChatWelcomeIfEmpty();
+  if (invoice) setVerify(verifyState);
+  icons();
+}
+
+/* ---------- ROI simulator ---------- */
+const dealEl = $('#dealSize'), dealsEl = $('#dealCount');
+let recommended = 'starter';
+function setRange(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+function calcROI() {
+  const deal = +dealEl.value, deals = +dealsEl.value;
+  setRange(dealEl); setRange(dealsEl);
+  $('#dealSizeVal').textContent = money(deal);
+  $('#dealCountVal').textContent = deals;
+  const rev = deal * deals;
+  recommended = rev < 150000 ? 'starter' : rev < 600000 ? 'scale' : 'enterprise';
+  const p = PLANS[recommended];
+  const cost = p.fee ? p.price + rev * 0.02 : p.price;
+  const mult = rev / cost;
+  $('#roiRev').textContent = money(rev);
+  $('#roiMult').textContent = mult.toFixed(1) + '×';
+  $('#roiCost').textContent = money(cost);
+  $('#roiPlan').textContent = t('plan_' + recommended) + ' · ' + money(p.price) + t('pr_mo');
+  $('#roiPlanNote').textContent = p.fee ? t('roi_fee_note') : t('roi_plain_note');
+}
+dealEl.addEventListener('input', calcROI);
+dealsEl.addEventListener('input', calcROI);
+$('#roiCta').addEventListener('click', () => { showTab('pricing'); setTimeout(() => { const c = $('#plan-' + recommended); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150); });
+
+/* ---------- Pricing ---------- */
+function renderPricing() {
+  $('#pricingGrid').innerHTML = Object.entries(PLANS).map(([k, p]) => {
+    const pop = k === 'scale';
+    return `<div id="plan-${k}" class="glass rounded-2xl p-6 flex flex-col relative ${pop ? 'ring-1 ring-emerald-400/60 shadow-[0_0_50px_-12px_rgba(16,185,129,.55)]' : ''}">
+      ${pop ? `<span class="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-black whitespace-nowrap">${t('pr_popular')}</span>` : ''}
+      <h3 class="font-semibold text-lg">${t('plan_' + k)}</h3>
+      <div class="mt-3 flex items-baseline gap-1"><span class="text-4xl font-extrabold font-mono ${pop ? 'grad-text' : ''}">${money(p.price)}</span><span class="text-sm text-gray-400">${t('pr_mo')}</span></div>
+      <div class="h-5 mt-1 text-xs text-cyan-300 font-semibold">${p.fee ? t('pr_fee') : ''}</div>
+      <ul class="mt-4 space-y-2.5 text-sm text-gray-300 flex-1" dir="ltr" style="text-align:start">
+        ${p.feat.map(f => `<li class="flex items-start gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 mt-0.5 shrink-0"></i><span>${f}</span></li>`).join('')}
+      </ul>
+      <button data-pay="${k}" class="${pop ? 'btn-primary' : 'btn-ghost'} mt-6 w-full py-3 text-sm inline-flex items-center justify-center gap-2"><i data-lucide="wallet" class="w-4 h-4"></i><span>${t('pay_btn')}</span></button>
+    </div>`;
+  }).join('');
+  icons();
+}
+$('#pricingGrid').addEventListener('click', e => { const b = e.target.closest('[data-pay]'); if (b) openCheckout(b.dataset.pay); });
+
+/* ---------- Checkout modal + TronGrid verification ---------- */
+let invoice = null, timerId = null, verifyState = 'idle', verifying = false;
+const modal = $('#modal');
+
+function openCheckout(planKey) {
+  const base = PLANS[planKey].price;
+  const cents = Math.floor(Math.random() * 99) + 1;                  // .01 – .99
+  const amountCents = base * 100 + cents;
+  invoice = {
+    plan: planKey, amount: amountCents / 100,
+    micro: String(amountCents * 10000),                             // USDT has 6 decimals; 1 cent = 10,000 micro
+    created: Date.now(), expires: Date.now() + INVOICE_TTL_MS
+  };
+  verifyState = 'idle'; verifying = false;
+  $('#verifyBtn').disabled = false;
+  $('#mFeeNote').classList.toggle('hidden', !PLANS[planKey].fee);
+  updateModalText(); setVerify('idle');
+  modal.classList.remove('hidden'); modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+  clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
+  icons();
+}
+function closeCheckout() {
+  modal.classList.add('hidden'); modal.classList.remove('flex');
+  document.body.style.overflow = ''; clearInterval(timerId);
+}
+function updateModalText() {
+  if (!invoice) return;
+  $('#mPlan').textContent = t('plan_' + invoice.plan) + ' · ' + money(PLANS[invoice.plan].price) + t('pr_mo');
+  $('#mAmount').textContent = '$' + invoice.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USDT';
+}
+function tick() {
+  if (!invoice) return;
+  const left = Math.max(0, invoice.expires - Date.now());
+  const m = String(Math.floor(left / 60000)).padStart(2, '0'), s = String(Math.floor(left / 1000) % 60).padStart(2, '0');
+  $('#mTimer').textContent = m + ':' + s;
+  if (left === 0 && verifyState !== 'ok') { $('#verifyBtn').disabled = true; setVerify('expired'); clearInterval(timerId); }
+}
+function setVerify(state, extra) {
+  verifyState = state;
+  const map = {
+    idle:     ['loader',          'text-gray-400',  t('v_idle')],
+    checking: ['loader-circle',   'text-cyan-300',  t('v_check')],
+    ok:       ['badge-check',     'text-emerald-400', t('v_ok')],
+    none:     ['search-x',        'text-amber-300', t('v_none')],
+    error:    ['wifi-off',        'text-red-400',   t('v_err')],
+    expired:  ['timer-off',       'text-red-400',   t('v_exp')]
+  };
+  const [ic, cls, msg] = map[state];
+  const link = extra ? ` <a class="underline text-cyan-300 break-all" dir="ltr" target="_blank" rel="noopener noreferrer" href="https://tronscan.org/#/transaction/${extra}">TX ${extra.slice(0, 10)}…</a>` : '';
+  $('#vStatus').innerHTML = `<i data-lucide="${ic}" class="w-4 h-4 shrink-0 mt-0.5 ${cls} ${state === 'checking' ? 'spin' : ''}"></i><span class="${cls}">${msg}${link}</span>`;
+  icons();
+}
+async function verifyPayment() {
+  if (!invoice || verifying) return;
+  if (Date.now() > invoice.expires) { setVerify('expired'); return; }
+  verifying = true; $('#verifyBtn').disabled = true; setVerify('checking');
+  const since = invoice.created - 60000;
+  const url = `${TRONGRID}/v1/accounts/${WALLET}/transactions/trc20?only_to=true&only_confirmed=true&limit=50&contract_address=${USDT_CONTRACT}&min_timestamp=${since}`;
+  try {
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 15000);
+    const res = await fetch(url, { headers: { accept: 'application/json' }, signal: ctrl.signal });
+    clearTimeout(to);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const hit = (json.data || []).find(tx =>
+      tx.to === WALLET && String(tx.value) === invoice.micro &&
+      tx.token_info && tx.token_info.address === USDT_CONTRACT && Number(tx.block_timestamp) >= since);
+    if (hit) {
+      setVerify('ok', hit.transaction_id);
+      store.set('plan', invoice.plan); updatePortalBadges();
+      clearInterval(timerId);
+      verifying = false; return;   // leave the button disabled after success
+    }
+    setVerify('none');
+  } catch (e) { setVerify('error'); }
+  verifying = false; $('#verifyBtn').disabled = Date.now() > invoice.expires;
+}
+$('#verifyBtn').addEventListener('click', verifyPayment);
+$('#modalClose').addEventListener('click', closeCheckout);
+$('#modalBackdrop').addEventListener('click', closeCheckout);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeCheckout(); });
+$('#copyWallet').addEventListener('click', async () => {
+  const ok = await copyText(WALLET); const el = $('#copyWalletTxt');
+  el.textContent = ok ? t('m_copied') : 'Ctrl+C'; toast(ok ? t('m_copied') : 'Select the address and copy manually');
+  setTimeout(() => { el.textContent = t('m_copy'); }, 1600);
+});
+$('#copyAmount').addEventListener('click', async () => {
+  if (!invoice) return; const ok = await copyText(invoice.amount.toFixed(2)); toast(ok ? t('m_copied') : 'Copy failed');
+});
+
+/* ---------- Portal state ---------- */
+const state = {
+  workspace: store.get('workspace', null),
+  metrics: store.get('metrics', { rev: 0, dm: 0, camp: 0, leads: 0 }),
+  hook: store.get('hook', ''),
+  session: store.get('session', null)
+};
+if (!state.session) { state.session = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 's-' + Date.now() + '-' + Math.random().toString(16).slice(2); store.set('session', state.session); }
+
+function updatePortalBadges() {
+  const plan = store.get('plan', null);
+  const pb = $('#planBadge');
+  if (plan && PLANS[plan]) { pb.textContent = t('plan_' + plan) + ' ✓'; pb.classList.remove('hidden'); } else pb.classList.add('hidden');
+  $('#wsBadge').classList.toggle('hidden', !state.workspace);
+}
+function renderMetrics() {
+  const m = state.metrics;
+  $('#kRev').textContent = money(m.rev); $('#kDm').textContent = num(m.dm); $('#kCamp').textContent = num(m.camp); $('#kLeads').textContent = num(m.leads);
+}
+function pick(o, ...keys) { for (const k of keys) { if (o && o[k] !== undefined && o[k] !== null && o[k] !== '' && !isNaN(+o[k])) return +o[k]; } return undefined; }
+function applyMetrics(m) {
+  if (!m || typeof m !== 'object') return;
+  const r = pick(m, 'revenue', 'revenue_generated', 'rev'), d = pick(m, 'decision_makers', 'decisionMakers', 'contacted', 'dm'),
+        c = pick(m, 'campaigns', 'active_campaigns', 'camp'), l = pick(m, 'leads', 'stored_leads');
+  if (r !== undefined) state.metrics.rev = r; if (d !== undefined) state.metrics.dm = d;
+  if (c !== undefined) state.metrics.camp = c; if (l !== undefined) state.metrics.leads = l;
+  store.set('metrics', state.metrics); renderMetrics();
+}
+
+/* Webhook helpers */
+function validHook(u) { return /^https?:\/\/\S+$/i.test(u); }
+function readReply(j) {
+  if (j === null || j === undefined) return '';
+  if (typeof j === 'string') return j;
+  if (Array.isArray(j)) return j.length ? readReply(j[0]) : '';
+  if (typeof j === 'object') {
+    for (const k of ['reply', 'answer', 'output', 'text', 'message', 'response', 'result']) { if (typeof j[k] === 'string' && j[k].trim()) return j[k]; }
+    if (j.data) return readReply(j.data);
+  }
+  return '';
+}
+async function callWebhook(payload) {
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const res = await fetch(state.hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal });
+    const raw = await res.text(); let json = null; try { json = JSON.parse(raw); } catch (e) {}
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const root = Array.isArray(json) ? json[0] : json;
+    if (root && root.metrics) applyMetrics(root.metrics); else if (root && typeof root === 'object') applyMetrics(root);
+    return { reply: json !== null ? readReply(json) : raw.trim() };
+  } finally { clearTimeout(to); }
+}
+function basePayload(event) {
+  return { event, session_id: state.session, workspace: state.workspace, plan: store.get('plan', null), language: lang, timestamp: new Date().toISOString(), source: 'alinex-ai-portal' };
+}
+
+/* Wizard */
+$('#wizard').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#wMsg'); msg.className = 'text-xs min-h-[1rem]';
+  let url = $('#wUrl').value.trim(); const offer = $('#wOffer').value.trim(); const ind = $('#wInd').value;
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  let ok = true; try { const u = new URL(url); ok = /\./.test(u.hostname); } catch (_) { ok = false; }
+  if (!ok) { msg.textContent = t('w_bad_url'); msg.classList.add('text-red-400'); return; }
+  if (offer.length < 10) { msg.textContent = t('w_bad_offer'); msg.classList.add('text-red-400'); return; }
+  state.workspace = { website: url, offer, industry: ind, activated_at: new Date().toISOString() };
+  store.set('workspace', state.workspace); updatePortalBadges();
+  const btn = $('#wBtn'); btn.disabled = true;
+  if (validHook(state.hook)) {
+    try { const r = await callWebhook({ ...basePayload('workspace_initialized'), message: 'Initialize autonomous agent', query: 'Initialize autonomous agent', chatInput: 'Initialize autonomous agent' });
+      msg.textContent = t('w_synced'); msg.classList.add('text-emerald-400');
+      if (r.reply) addMsg('bot', r.reply);
+    } catch (err) { msg.textContent = t('w_hookfail'); msg.classList.add('text-amber-300'); }
+  } else { msg.textContent = t('w_done'); msg.classList.add('text-emerald-400'); }
+  btn.disabled = false; toast(t('w_active'));
+});
+
+/* Chat console */
+const log = $('#chatLog'), hookEl = $('#hookUrl');
+hookEl.value = state.hook;
+hookEl.addEventListener('input', () => { state.hook = hookEl.value.trim(); store.set('hook', state.hook); });
+let welcomed = false;
+function addMsg(who, text) {
+  const wrap = document.createElement('div'); wrap.className = 'flex ' + (who === 'user' ? 'justify-end' : 'justify-start') + ' fade-up';
+  const b = document.createElement('div');
+  b.className = 'max-w-[85%] rounded-2xl px-3.5 py-2.5 whitespace-pre-wrap break-words ' + (who === 'user' ? 'msg-user' : who === 'sys' ? 'msg-sys text-xs' : 'msg-bot');
+  b.textContent = text; wrap.appendChild(b); log.appendChild(wrap); log.scrollTop = log.scrollHeight; return wrap;
+}
+function renderChatWelcomeIfEmpty() { if (!welcomed) { addMsg('bot', t('c_welcome')); welcomed = true; } }
+$('#chatForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = $('#chatInput'); const text = input.value.trim(); if (!text) return;
+  input.value = ''; addMsg('user', text);
+  if (!state.hook) { addMsg('sys', t('c_nohook')); return; }
+  if (!validHook(state.hook)) { addMsg('sys', t('c_bad')); return; }
+  const typing = document.createElement('div'); typing.className = 'flex'; typing.innerHTML = '<div class="msg-bot rounded-2xl px-3.5 py-3 typing"><span></span><span></span><span></span></div>';
+  log.appendChild(typing); log.scrollTop = log.scrollHeight;
+  $('#chatBtn').disabled = true;
+  try {
+    const r = await callWebhook({ ...basePayload('revenue_director_message'), message: text, query: text, chatInput: text });
+    typing.remove(); addMsg('bot', r.reply || t('c_empty'));
+  } catch (err) { typing.remove(); addMsg('sys', t('c_err') + ' (' + (err && err.name === 'AbortError' ? 'timeout' : (err && err.message) || 'error') + ')'); }
+  $('#chatBtn').disabled = false; input.focus();
+});
+
+/* ---------- Live TRON block height (real TronGrid call) ---------- */
+async function pollBlock() {
+  try {
+    const r = await fetch(TRONGRID + '/wallet/getnowblock', { method: 'POST', headers: { accept: 'application/json' } });
+    if (!r.ok) return; const j = await r.json();
+    const n = j && j.block_header && j.block_header.raw_data && j.block_header.raw_data.number;
+    if (n) $('#blockNo').textContent = '#' + num(n);
+  } catch (e) { /* keep silent; label stays static */ }
+}
+
+/* ---------- Init ---------- */
+$('#yr').textContent = new Date().getFullYear();
+renderMetrics();
+applyLang();
+showTab((location.hash || '#platform').slice(1), false);
+window.addEventListener('hashchange', () => showTab((location.hash || '#platform').slice(1), false));
+pollBlock(); setInterval(pollBlock, 30000);
+})();
+</script>
+</body>
+</html>
